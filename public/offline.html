@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Offline — IPTV Enterprise</title>
+<style>
+  body { margin: 0; background: #0b0e11; color: #e6eaf0; font-family: system-ui, sans-serif;
+    display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+  .card { text-align: center; padding: 2rem; max-width: 400px; }
+  h1 { color: #2dd4bf; margin-bottom: .5rem; }
+  p { color: #8b96a5; }
+  button { margin-top: 1.5rem; padding: .75rem 2rem; border-radius: .5rem;
+    background: #2dd4bf; color: #06231f; border: none; font-weight: 600;
+    cursor: pointer; font-size: 1rem; }
+  button:hover { opacity: .9; }
+</style>
+</head>
+<body>
+<div class="card">
+  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="1.5" xmlns="http://www.w3.org/2000/svg">
+    <path d="M2 8.5h20M2 15.5h20M12 2v20M4.5 2l3 6M16.5 2l-3 6M4.5 22l3-6M16.5 22l-3-6" stroke-linecap="round"/>
+  </svg>
+  <h1>You're offline</h1>
+  <p>Your channel list is cached and ready to browse. Live streams require an internet connection.</p>
+  <button onclick="window.location.reload()">Try again</button>
+</div>
+</body>
+</html>

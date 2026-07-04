@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+/*
+  Design direction: "Broadcast Control Room"
+  ------------------------------------------
+  Subject: an IPTV operator's signal — channels, uptime, transmission health.
+  Palette leans into deep charcoal (not pure black) with a teal "signal"
+  accent (the color of a healthy waveform on a broadcast monitor) and an
+  amber "live" accent for on-air/alert states. Channel numbers render in
+  monospace, like a classic set-top channel guide — a structural device
+  that's true to the subject rather than decorative.
+*/
+@theme {
+  --color-bg: #0b0e11;
+  --color-surface: #131820;
+  --color-surface-2: #1b222c;
+  --color-border: #232b36;
+
+  --color-text: #e6eaf0;
+  --color-muted: #8b96a5;
+
+  --color-signal: #2dd4bf; /* healthy stream / primary accent */
+  --color-signal-dim: #155e56;
+  --color-live: #f59e0b; /* live / on-air / warning */
+  --color-danger: #ef4444; /* offline / failure */
+
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
+
+  --radius-card: 0.625rem;
+}
+
+html {
+  background: var(--color-bg);
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+
+/* Sitewide ticker — runs continuously, pauses on hover for readability. */
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.ticker-track {
+  animation: ticker-scroll linear infinite;
+}
+.ticker-track:hover {
+  animation-play-state: paused;
+}
+
+/* Signal pulse — the platform's signature micro-interaction, used on
+   channel cards/health badges to represent a live, healthy source. */
+@keyframes signal-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.85); }
+}
+.signal-dot {
+  animation: signal-pulse 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track,
+  .signal-dot {
+    animation: none;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-surface-2);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+}

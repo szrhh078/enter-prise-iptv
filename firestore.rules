@@ -1,0 +1,130 @@
+rules_version = '2';
+
+// =====================================================================
+// Firestore Security Rules — IPTV Enterprise Platform
+// Role hierarchy: super_admin > admin > moderator > editor > (anon/user)
+// Roles are issued as Firebase Auth custom claims (see lib/auth/rbac.ts)
+// =====================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function role() {
+      return request.auth.token.role;
+    }
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function hasRole(roles) {
+      return isSignedIn() && role() in roles;
+    }
+    function isStaff() {
+      return hasRole(['super_admin', 'admin', 'moderator', 'editor']);
+    }
+    function isAdmin() {
+      return hasRole(['super_admin', 'admin']);
+    }
+    function isSuperAdmin() {
+      return role() == 'super_admin';
+    }
+
+    // ---------------- Public catalog (read-heavy, write-light) ----------------
+    match /channels/{channelId} {
+      allow read: if true; // public catalog, paginated client-side
+      allow create, update: if hasRole(['super_admin', 'admin', 'editor']);
+      allow delete: if isAdmin();
+    }
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if hasRole(['super_admin', 'admin', 'editor']);
+    }
+
+    match /customChannels/{channelId} {
+      allow read: if true;
+      allow write: if hasRole(['super_admin', 'admin', 'editor']);
+    }
+
+    // Admin-entered overrides always win over auto-imported M3U data.
+    match /sourceOverrides/{channelId} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+
+    match /playerPreferences/{scope} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------------- Ads / Headlines / Donations (public read) ----------------
+    match /ads/{adId} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+    match /headlines/{headlineId} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+    match /donationMethods/{methodId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------------- Playlists / Import jobs (staff only) ----------------
+    match /playlistSources/{sourceId} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
+    }
+    match /importJobs/{jobId} {
+      allow read: if isStaff();
+      allow write: if false; // written only by server (Admin SDK / Cloud Functions)
+    }
+
+    // ---------------- Stream health / monitoring (staff read) ----------------
+    match /streamHealth/{channelId} {
+      allow read: if isStaff();
+      allow write: if false; // server-only via Admin SDK
+    }
+
+    // ---------------- Analytics (server-write, staff-read) ----------------
+    match /analyticsEvents/{eventId} {
+      allow read: if isStaff();
+      allow create: if true; // client beacons write their own watch events
+      allow update, delete: if false;
+    }
+    match /analyticsDaily/{dayId} {
+      allow read: if isStaff();
+      allow write: if false;
+    }
+
+    // ---------------- Per-user data ----------------
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isStaff());
+      allow write: if isSignedIn() && request.auth.uid == userId;
+
+      match /favorites/{channelId} {
+        allow read, write: if request.auth.uid == userId;
+      }
+      match /history/{entryId} {
+        allow read, write: if request.auth.uid == userId;
+      }
+      match /pinned/{channelId} {
+        allow read, write: if request.auth.uid == userId;
+      }
+    }
+
+    // ---------------- Staff & roles ----------------
+    match /staffUsers/{userId} {
+      allow read: if isStaff();
+      allow write: if isSuperAdmin();
+    }
+    match /rolePermissions/{roleId} {
+      allow read: if isStaff();
+      allow write: if isSuperAdmin();
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

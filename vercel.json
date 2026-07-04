@@ -1,0 +1,39 @@
+{
+  "crons": [
+    {
+      "path": "/api/playlists/sync",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/monitor/health-check",
+      "schedule": "*/10 * * * *"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "X-XSS-Protection", "value": "1; mode=block" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" }
+      ]
+    },
+    {
+      "source": "/api/proxy(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Access-Control-Allow-Methods", "value": "GET, OPTIONS" },
+        { "key": "Access-Control-Allow-Headers", "value": "Range, Origin, Accept" }
+      ]
+    }
+  ],
+  "functions": {
+    "src/app/api/proxy/route.ts": { "maxDuration": 60 },
+    "src/app/api/playlists/sync/route.ts": { "maxDuration": 300 },
+    "src/app/api/playlists/import/route.ts": { "maxDuration": 300 },
+    "src/app/api/monitor/health-check/route.ts": { "maxDuration": 300 }
+  }
+}
